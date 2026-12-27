@@ -45,7 +45,13 @@ namespace BatteryCare
             int side = System.Windows.Forms.SystemInformation.SmallIconSize.Width;
             if (side < 16) side = 16;
             if (side > 64) side = 64;
-            using (Bitmap bitmap = RenderBitmap(side, percent, limitReached, IsLightTaskbar()))
+            return CreateIcon(side, percent, limitReached, IsLightTaskbar());
+        }
+
+        /// <summary>按指定像素尺寸与任务栏明暗渲染图标；返回独立托管图标，供托盘与窗口/任务栏共用。</summary>
+        public static Icon CreateIcon(int pixelSize, int percent, bool limitReached, bool lightTaskbar)
+        {
+            using (Bitmap bitmap = RenderBitmap(pixelSize, percent, limitReached, lightTaskbar))
             {
                 IntPtr hIcon = bitmap.GetHicon();
                 try

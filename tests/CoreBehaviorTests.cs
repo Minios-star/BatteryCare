@@ -1,4 +1,6 @@
 using System;
+using System.Drawing;
+using System.Windows.Media.Imaging;
 using BatteryCare;
 using BatteryCare.Hardware;
 
@@ -16,6 +18,7 @@ namespace BatteryCareTests
             else { _failed++; Console.WriteLine("FAIL " + name); }
         }
 
+        [STAThread]
         private static int Main()
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -75,8 +78,40 @@ namespace BatteryCareTests
             var snap = new BatterySnapshot { ChargePercent = 75, SohPercent = 112.4, FullChargedMWh = 71180, DesignMWh = 63300, CycleCount = 1, RemainingMWh = 53050, VoltageMmVolt = 15997 };
             Check(BatteryMonitor.FormatLogLine(snap) == "Battery snapshot: charge=75% soh=112.4% full=71180mWh design=63300mWh cycles=1 remaining=53050mWh voltage=15997mV chargeRate=0mW dischargeRate=0mW powerOnline=no charging=no discharging=no", "电池日志字段与原始容量/SOH 保持完整");
 
+            // 应用图标：窗口复用托盘的玻璃能量仓矢量渲染；EXE 同时嵌入绿色正常态资源供任务栏与资源管理器使用。
+            Check(AppVersion.Display == "1.0.1", "界面显示的发布版本与程序集信息一致");
+            BitmapSource windowIcon = AppIcon.CreateWindowIcon() as BitmapSource;
+            Check(windowIcon != null && windowIcon.Width == 256 && windowIcon.Height == 256 && windowIcon.IsFrozen, "窗口图标由玻璃能量仓渲染为已冻结的 256px 图像");
+            using (Icon trayIcon = TrayIconRenderer.CreateIcon(32, 75, false, false))
+            {
+                Check(trayIcon.Width == 32 && CountGreenPixels(trayIcon.ToBitmap()) > 200, "托盘渲染器在指定尺寸下仍输出绿色能量仓图标");
+            }
+            using (Icon embeddedIcon = Icon.ExtractAssociatedIcon(typeof(TrayApp).Assembly.Location))
+            {
+                bool embedded = embeddedIcon != null && embeddedIcon.Width >= 32;
+                int green = embedded ? CountGreenPixels(embeddedIcon.ToBitmap()) : 0;
+                Check(embedded && green > 100, "可执行文件嵌入绿色玻璃能量仓图标资源");
+            }
+
             Console.WriteLine("RESULT passed=" + _passed + " failed=" + _failed);
             return _failed == 0 ? 0 : 1;
+        }
+
+        private static int CountGreenPixels(Bitmap bitmap)
+        {
+            using (bitmap)
+            {
+                int count = 0;
+                for (int y = 0; y < bitmap.Height; y++)
+                {
+                    for (int x = 0; x < bitmap.Width; x++)
+                    {
+                        Color c = bitmap.GetPixel(x, y);
+                        if (c.A > 0 && c.G > c.R + 20 && c.G > 80) count++;
+                    }
+                }
+                return count;
+            }
         }
     }
 }

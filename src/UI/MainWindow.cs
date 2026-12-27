@@ -46,6 +46,7 @@ namespace BatteryCare.UI
             _cfg = cfg;
             _policy = policy;
             Title = "BatteryCare · 电池养护中心";
+            Icon = AppIcon.CreateWindowIcon();
             Width = 1020; Height = 700;
             MinWidth = 860; MinHeight = 580;
             WindowStyle = WindowStyle.None;

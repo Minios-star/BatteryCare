@@ -23,10 +23,13 @@ if (Test-Path "$tmp\src") { Remove-Item -Path "$tmp\src" -Recurse -Force }
 New-Item -ItemType Directory -Force -Path "$tmp\src\UI","$tmp\bin" | Out-Null
 Copy-Item -Path "$src\*" -Destination "$tmp\src" -Recurse -Force
 Copy-Item -Path "$root\app.manifest" -Destination "$tmp\app.manifest" -Force
+$appIcon = Join-Path $root 'assets\BatteryCare.ico'
+if (-not (Test-Path -LiteralPath $appIcon)) { throw "Application icon missing: $appIcon" }
+Copy-Item -LiteralPath $appIcon -Destination "$tmp\BatteryCare.ico" -Force
 $files = Get-ChildItem -Path "$tmp\src" -Filter '*.cs' -Recurse | ForEach-Object { $_.FullName }
 $m = "/win32manifest:$tmp\app.manifest"
 $o = "/out:$tmp\bin\BatteryCare.exe"
-$buildArgs = @('/nologo','/target:winexe','/optimize+','/platform:x64',$m,$o) + $refs + $files
+$buildArgs = @('/nologo','/target:winexe','/optimize+','/platform:x64',$m,"/win32icon:$tmp\BatteryCare.ico",$o) + $refs + $files
 & $csc @buildArgs
 if ($LASTEXITCODE -ne 0) { throw "csc failed with exit code $LASTEXITCODE" }
 Copy-Item -Path "$tmp\bin\BatteryCare.exe" -Destination (Join-Path $bin 'BatteryCare.exe') -Force
