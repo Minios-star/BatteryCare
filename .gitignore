@@ -1,0 +1,36 @@
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+*.user
+*.suo
+
+# Local tooling and research material (firmware dumps, logs, scratch builds)
+research/
+tools/
+*.log
+*.bin
+*.dsl
+*.aml
+*.tmp
+*.bak
+
+# Local build/test output
+bin/
+obj/
+tests-bin/
+*.exe
+*.pdb
+*.dll
+*.cache
+
+# Local configuration and secrets
+config.json
+.env
+.env.*
+secrets/
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
