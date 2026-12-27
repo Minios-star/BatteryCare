@@ -219,7 +219,7 @@ namespace BatteryCare.UI
                 Margin = new Thickness(0)
             };
             titleBar.MouseLeftButtonDown += (s, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
-            var titleText = Theme.Label("BatteryCare", 13, Theme.TextMuted);
+            var titleText = Theme.Label("BatteryCare · 版本 " + AppVersion.Display, 13, Theme.TextMuted);
             var titleLeft = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
